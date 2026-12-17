@@ -5,7 +5,7 @@ IRC-style client as the main window. Spaces are networks, tabs are
 `#channels`, and your agents sit in the nick list: `@` when they need you,
 `+` while they're working.
 
-![Herdr XP + IRC](https://github.com/user-attachments/assets/19d94eda-ec27-4f7c-bf57-20c3429aaacc)
+![Herdr XP + IRC](preview.png)
 
 Built on herdr-app 0.1.21 on macOS.
 
@@ -40,14 +40,14 @@ Built on herdr-app 0.1.21 on macOS.
 Ask your agent, from a terminal in Herdr:
 
 ```
-Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/tyrelsouza/herder-xp-mirc
+Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/tyrelsouza/herdr-xp-mirc
 ```
 
 Or by hand:
 
 ```sh
-git clone https://github.com/tyrelsouza/herder-xp-mirc.git
-cd herder-xp-mirc
+git clone https://github.com/tyrelsouza/herdr-xp-mirc.git
+cd herdr-xp-mirc
 cp -R mods/my-xp ~/.config/herdr-app/mods/
 cp layouts/my-xp.json layouts/my-xp.svg ~/.config/herdr-app/layouts/
 cp themes/my-xp.json ~/.config/herdr-app/themes/
@@ -55,7 +55,7 @@ herdr-app check ~/.config/herdr-app/mods/my-xp
 herdr-app do layout.switch '{"name":"my-xp"}'
 ```
 
-To get `ctrl-escape` for the Start menu, add this section to
+To get `ctrl-escape` for the Start menu, merge this repo's `keys.json` into
 `~/.config/herdr-app/keys.json`:
 
 ```json
@@ -97,6 +97,8 @@ outside the Herdr app. Its buttons run ordinary Herdr commands (`tab.new`,
 | `mods/my-xp/irc.js` | `switchbar`, `tree`, `nicks`, `mdi` |
 | `mods/my-xp/xp.js` | Colors, gradients and caption buttons |
 | `mods/my-xp/names.js` | Folder-based names and task summaries |
+| `keys.json` | `ctrl-escape` opens the Start menu |
+| `RECIPE.md` | A brief to build this layout from scratch |
 
 The styling is generic: no Windows logo, no mIRC name or artwork. This is a
 community layout, not affiliated with or endorsed by Herdr, Microsoft or mIRC.

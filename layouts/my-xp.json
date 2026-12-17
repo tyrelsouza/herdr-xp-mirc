@@ -1,0 +1,75 @@
+{
+  "id": "root",
+  "type": "column",
+  "title": "Herdr XP + IRC",
+  "preview": "layouts/my-xp.svg",
+  "theme": "my-xp",
+  "font": "PxPlus IBM VGA 8x16",
+  "font_size": 16,
+  "ui_font": "Tahoma",
+  "terminal_padding": [4, 4],
+  "titlebar": "none",
+  "traffic_lights": [20, 18],
+  "background": { "gradient": ["#3b86ec", "#5aa838"], "angle": 180 },
+  "children": [
+    {
+      "id": "desk",
+      "type": "column",
+      "padding": [10, 10],
+      "children": [
+        {
+          "id": "client",
+          "type": "column",
+          "shadow": "lg",
+          "children": [
+            { "id": "title", "type": "block", "size": { "px": 30 }, "window_drag": true,
+              "content": { "mod": "my-xp", "props": { "role": "title" } } },
+            {
+              "id": "frame",
+              "type": "column",
+              "background": "#ece9d8",
+              "border": { "width": 3, "color": "#0b4fd6" },
+              "children": [
+                { "id": "toolbar", "type": "block", "size": { "px": 32 },
+                  "content": { "mod": "my-xp", "props": { "role": "toolbar" } } },
+                { "id": "switchbar", "type": "block", "size": { "px": 28 },
+                  "content": { "mod": "my-xp", "props": { "role": "switchbar" } } },
+                {
+                  "id": "body",
+                  "type": "row",
+                  "padding": [4, 4],
+                  "gap": 4,
+                  "children": [
+                    { "id": "tree", "type": "block", "size": { "px": 180 }, "min": 110, "max": 360,
+                      "content": { "mod": "my-xp", "props": { "role": "tree" } } },
+                    {
+                      "id": "main",
+                      "type": "block",
+                      "content": {
+                        "tab": "active",
+                        "pane": {
+                          "header": { "content": { "mod": "my-xp", "props": { "role": "mdi" } },
+                                      "height": 24, "position": "top", "reveal": "always" },
+                          "background": "#ffffff",
+                          "border": { "width": 3, "color": "#7a9ae0" },
+                          "focus": { "width": 3, "color": "#0b4fd6" },
+                          "radius": 0,
+                          "gap": 6,
+                          "lone": true
+                        }
+                      }
+                    },
+                    { "id": "nicks", "type": "block", "size": { "px": 150 }, "min": 100, "max": 300,
+                      "content": { "mod": "my-xp", "props": { "role": "nicks" } } }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "id": "taskbar", "type": "block", "size": { "px": 32 }, "window_drag": true,
+      "content": { "mod": "my-xp", "props": { "role": "taskbar" } } }
+  ]
+}
