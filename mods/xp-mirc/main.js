@@ -1,4 +1,4 @@
-// Herdr XP: a Windows XP-style desktop with an IRC-style client as the main
+// XP-mIRC: a Windows XP-style desktop with an IRC-style client as the main
 // window. One mod, in roles (the layout and overlays give each copy props { role }):
 //   title      the client window's blue title bar (drags the window)
 //   toolbar    the client's toolbar: new tab/space, splits, zoom, palette, settings
@@ -25,7 +25,7 @@ export default class HerdrXP extends View {
   }
 
   render(cx) {
-    if (!this.role) return div().child(`my-xp: no role "${props()?.role}"`);
+    if (!this.role) return div().child(`xp-mirc: no role "${props()?.role}"`);
     return this.role.render(cx);
   }
 }

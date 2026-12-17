@@ -76,6 +76,7 @@ export class Toolbar {
           .child(toolButton("tb-close", "mods/pane/close.svg", "Close pane (part)", () => run("pane.close", {}), { color: "#a33" }))
           .child(sep())
           .child(toolButton("tb-palette", `${ICON}/search.svg`, "Command palette", () => run("app.palette")))
+          .child(toolButton("tb-servers", `${ICON}/server.svg`, "Servers (listening ports)", () => run("mod.open", { name: "servers" })))
           .child(toolButton("tb-settings", `${ICON}/settings.svg`, "Settings", () => run("app.settings", {})))
           .child(toolButton("tb-layout", `${ICON}/monitor.svg`, "Next layout", () => run("layout.switch", {}))),
       );
@@ -98,7 +99,7 @@ export class Taskbar {
       tick(cx);
       cx.timer.every(60000, tick);
     });
-    // my-xp.start (keys.json) opens the Start menu.
+    // xp-mirc.start (keys.json) opens the Start menu.
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
@@ -109,9 +110,13 @@ export class Taskbar {
   }
 
   openStart(b) {
+    // A reload forgets where the button is; the last hover remembers it.
+    if (!b) {
+      try { b = JSON.parse(localStorage.getItem("startBounds") ?? "null"); } catch { b = null; }
+    }
     const z = Number(settings()?.zoom) || 1;
     openOverlay({
-      mod: "my-xp",
+      mod: "xp-mirc",
       kind: "popup",
       frame: "none",
       width: START_W,
@@ -143,7 +148,12 @@ export class Taskbar {
       .child(gradient(XP.startTop, XP.startBottom))
       .hover((s) => s.opacity(0.92))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
-      .on_mouse_move((e) => { if (e.bounds) this.startBounds = e.bounds; })
+      .on_mouse_move((e) => {
+        if (!e.bounds) return;
+        this.startBounds = e.bounds;
+        const json = JSON.stringify(e.bounds);
+        if (json !== this.savedBounds) localStorage.setItem("startBounds", (this.savedBounds = json));
+      })
       .on_click((e) => this.openStart(e.bounds ?? this.startBounds))
       .child(div().relative().flex_none().size(16).rounded(8).bg(XP.white).border(3).border_color("#2f9a2f"))
       .child(div().relative().italic().font_weight(700).text_size(18).text_color(XP.white).child("start"));
@@ -215,7 +225,7 @@ const LAYOUT_NAMES = {
   terminals: "Terminals",
   win98: "Herdr 98",
   "my-98": "Herdr 98 + Buddy List",
-  "my-xp": "Herdr XP + IRC",
+  "xp-mirc": "XP-mIRC",
 };
 
 export class Start {
@@ -252,6 +262,7 @@ export class Start {
       .child(item("st-right", `${ICON}/panel-right.svg`, "Split Right", null, act("pane.split", { direction: "right" })))
       .child(item("st-down", `${ICON}/panel-bottom.svg`, "Split Down", null, act("pane.split", { direction: "down" })))
       .child(item("st-palette", `${ICON}/search.svg`, "Command Palette", null, act("app.palette")))
+      .child(item("st-servers", `${ICON}/server.svg`, "Servers", null, act("mod.open", { name: "servers" })))
       .child(item("st-help", `${ICON}/file-text.svg`, "Help and Shortcuts", null, act("app.help")));
 
     const right = v_flex().w(200).flex_none().h_full().bg("#d3e5fa").border_l(1).border_color("#95bdee").p(6).gap(2).text_color("#00136b")

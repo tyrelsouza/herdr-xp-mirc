@@ -1,4 +1,4 @@
-# Herdr XP + IRC
+# XP-mIRC
 
 A Windows XP Luna desktop with an IRC client as its only window. The whole
 Herdr window is a blue-to-green desktop. On it sits one big client window
@@ -7,7 +7,7 @@ client, spaces are IRC networks, tabs are `#channels`, panes are MDI child
 windows, and the shown space's agents are listed as nicks: `@` when they
 need you, `+` while they're working.
 
-![Herdr XP + IRC](preview.png)
+![XP-mIRC](preview.png)
 
 ## What you see
 
@@ -65,7 +65,7 @@ Top to bottom:
 Terminals use white backgrounds, black text and the PxPlus IBM VGA 8x16
 font at 16px, with 4px padding. Every mod uses Tahoma.
 
-### Theme (`themes/my-xp.json`)
+### Theme (`themes/xp-mirc.json`)
 
 - Background `#ffffff`, foreground `#000000`, selection `#316ac5`, cursor
   `#000000`.
@@ -148,20 +148,20 @@ On the right are 17px maximize/restore and close buttons.
 
 ## Built from
 
-- **Layout `layouts/my-xp.json`**, root `column`:
+- **Layout `layouts/xp-mirc.json`**, root `column`:
   - `desk` (column, padding 10) holds `client` (column, shadow `lg`).
   - `client` holds `title` (block, 30px, `window_drag`) and `frame`
     (column).
   - `frame` holds `toolbar` (32px), `switchbar` (28px) and `body` (row).
   - `body` holds `tree`, `main` and `nicks`. `main` is the
     `{ "tab": "active" }` block. Its pane style has a header
-    `{ mod: "my-xp", props: { role: "mdi" }, height: 24, position: "top",
+    `{ mod: "xp-mirc", props: { role: "mdi" }, height: 24, position: "top",
     reveal: "always" }`.
   - `taskbar` is a block, 32px, `window_drag`.
-  - Root look: `theme: "my-xp"`, `font: "PxPlus IBM VGA 8x16"`,
+  - Root look: `theme: "xp-mirc"`, `font: "PxPlus IBM VGA 8x16"`,
     `font_size: 16`, `ui_font: "Tahoma"`, `terminal_padding: [4, 4]`,
-    `preview: "layouts/my-xp.svg"`.
-- **One mod, `mods/my-xp`**, with `mod.json`
+    `preview: "layouts/xp-mirc.svg"`.
+- **One mod, `mods/xp-mirc`**, with `mod.json`
   `{ "place": "none", "title": "XP + IRC" }`. `main.js` picks a class from
   `props().role`:
   - `title`, `toolbar`, `taskbar` and `start` are in `chrome.js`.
@@ -181,7 +181,7 @@ On the right are 17px maximize/restore and close buttons.
   (plus, folder-plus, panel-right, panel-bottom, layers, search, settings,
   monitor, server, chevron-down, file-text, check), `mods/pane/close.svg`,
   and the VGA font from `mods/win98/fonts/`.
-- **`keys.json`:** `"layout:my-xp": { "ctrl-escape": "my-xp.start" }`.
+- **`keys.json`:** `"layout:xp-mirc": { "ctrl-escape": "xp-mirc.start" }`.
 - It runs no programs, makes no network requests and stores nothing.
 
 ## Watch out
@@ -202,13 +202,13 @@ On the right are 17px maximize/restore and close buttons.
   moves. Don't use a ticking `every`.
 - The `start` overlay renders only after the class is chosen from props.
   Read `props()` in `init`, falling back to the `init` argument.
-- Keep the styling generic: no Windows flag logo, no mIRC name or artwork.
+- Keep the styling generic: no Windows flag logo, no mIRC artwork.
 - Built and tested on herdr-app 0.1.21 on macOS. Tahoma is assumed to be
   installed.
 
 ## Done when
 
-- `herdr-app check mods/my-xp` passes, and `layout.switch {name: "my-xp"}`
+- `herdr-app check mods/xp-mirc` passes, and `layout.switch {name: "xp-mirc"}`
   shows the desktop, client window and taskbar with no `layout.error`.
 - The title bar reads `Herdr IRC - [#<channel> [+nt]: <title>]` and drags
   the window. Its three buttons minimize, maximize and close.

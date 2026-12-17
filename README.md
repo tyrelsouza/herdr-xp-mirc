@@ -1,11 +1,11 @@
-# Herdr XP + IRC
+# XP-mIRC
 
 A Windows XP–style desktop for the [Herdr app](https://herdr.dev), with an
 IRC-style client as the main window. Spaces are networks, tabs are
 `#channels`, and your agents sit in the nick list: `@` when they need you,
 `+` while they're working.
 
-![Herdr XP + IRC](preview.png)
+![XP-mIRC](preview.png)
 
 Built on herdr-app 0.1.21 on macOS.
 
@@ -48,18 +48,18 @@ Or by hand:
 ```sh
 git clone https://github.com/tyrelsouza/herdr-xp-mirc.git
 cd herdr-xp-mirc
-cp -R mods/my-xp ~/.config/herdr-app/mods/
-cp layouts/my-xp.json layouts/my-xp.svg ~/.config/herdr-app/layouts/
-cp themes/my-xp.json ~/.config/herdr-app/themes/
-herdr-app check ~/.config/herdr-app/mods/my-xp
-herdr-app do layout.switch '{"name":"my-xp"}'
+cp -R mods/xp-mirc ~/.config/herdr-app/mods/
+cp layouts/xp-mirc.json layouts/xp-mirc.svg ~/.config/herdr-app/layouts/
+cp themes/xp-mirc.json ~/.config/herdr-app/themes/
+herdr-app check ~/.config/herdr-app/mods/xp-mirc
+herdr-app do layout.switch '{"name":"xp-mirc"}'
 ```
 
 To get `ctrl-escape` for the Start menu, merge this repo's `keys.json` into
 `~/.config/herdr-app/keys.json`:
 
 ```json
-"layout:my-xp": { "ctrl-escape": "my-xp.start" }
+"layout:xp-mirc": { "ctrl-escape": "xp-mirc.start" }
 ```
 
 `ctrl-shift-l` switches back to your own layout.
@@ -75,8 +75,8 @@ To get `ctrl-escape` for the Start menu, merge this repo's `keys.json` into
 
 ## Remove
 
-Delete `mods/my-xp`, `layouts/my-xp.json`, `layouts/my-xp.svg` and
-`themes/my-xp.json` from `~/.config/herdr-app`, and the `layout:my-xp`
+Delete `mods/xp-mirc`, `layouts/xp-mirc.json`, `layouts/xp-mirc.svg` and
+`themes/xp-mirc.json` from `~/.config/herdr-app`, and the `layout:xp-mirc`
 section from `keys.json`.
 
 ## What it runs and stores
@@ -89,18 +89,18 @@ outside the Herdr app. Its buttons run ordinary Herdr commands (`tab.new`,
 
 | Path | What it is |
 |---|---|
-| `layouts/my-xp.json` | The layout: a desktop with the client window and taskbar |
-| `layouts/my-xp.svg` | The preview Settings shows |
-| `themes/my-xp.json` | The XP Luna theme: white terminals, `#ece9d8` chrome, `#316ac5` selection |
-| `mods/my-xp/main.js` | Picks a role from `props().role` |
-| `mods/my-xp/chrome.js` | `title`, `toolbar`, `taskbar`, `start` |
-| `mods/my-xp/irc.js` | `switchbar`, `tree`, `nicks`, `mdi` |
-| `mods/my-xp/xp.js` | Colors, gradients and caption buttons |
-| `mods/my-xp/names.js` | Folder-based names and task summaries |
+| `layouts/xp-mirc.json` | The layout: a desktop with the client window and taskbar |
+| `layouts/xp-mirc.svg` | The preview Settings shows |
+| `themes/xp-mirc.json` | The XP Luna theme: white terminals, `#ece9d8` chrome, `#316ac5` selection |
+| `mods/xp-mirc/main.js` | Picks a role from `props().role` |
+| `mods/xp-mirc/chrome.js` | `title`, `toolbar`, `taskbar`, `start` |
+| `mods/xp-mirc/irc.js` | `switchbar`, `tree`, `nicks`, `mdi` |
+| `mods/xp-mirc/xp.js` | Colors, gradients and caption buttons |
+| `mods/xp-mirc/names.js` | Folder-based names and task summaries |
 | `keys.json` | `ctrl-escape` opens the Start menu |
 | `RECIPE.md` | A brief to build this layout from scratch |
 
-The styling is generic: no Windows logo, no mIRC name or artwork. This is a
+The styling is generic: no Windows logo, no mIRC artwork. This is a
 community layout, not affiliated with or endorsed by Herdr, Microsoft or mIRC.
 
 ## License

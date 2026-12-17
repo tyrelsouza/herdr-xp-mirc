@@ -1,5 +1,5 @@
 {
-  "layout:my-xp": {
-    "ctrl-escape": "my-xp.start"
+  "layout:xp-mirc": {
+    "ctrl-escape": "xp-mirc.start"
   }
 }
