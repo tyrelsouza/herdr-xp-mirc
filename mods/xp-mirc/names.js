@@ -1,4 +1,4 @@
-// (Same as mods/my-98/names.js.) Names from where things are: a pane's live folder, and an agent's task
+// Names from where things are: a pane's live folder, and an agent's task
 // summary (the terminal title its program sets).
 
 import { home } from "herdr";

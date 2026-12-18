@@ -3,7 +3,7 @@
 
 import { div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, panes, agents, run, home, props, window as appWindow } from "herdr";
+import { spaces, panes, agents, machines, run, hc, home, props, openOverlay, window as appWindow } from "herdr";
 import { XP, UI, gradient, capButton, channel, lead, nick, elapsed, tickFor, statusColor } from "./xp.js";
 import { taskSummary } from "./names.js";
 
@@ -62,33 +62,106 @@ export class Switchbar {
   }
 }
 
-// ---- tree: spaces as networks, tabs as channels
+// ---- tree: machines as servers, spaces as networks, tabs as channels
 
 export class Tree {
+  init(_p, cx) {
+    this.machines = []; // `hc machine ls`, without temporary ones
+    try { this.folded = new Set(JSON.parse(localStorage.getItem("tree.folded") ?? "[]")); } catch { this.folded = new Set(); }
+    this.refreshMachines(cx);
+    cx.timer.every(15000, (cx) => this.refreshMachines(cx));
+  }
+
+  refreshMachines(cx) {
+    cx.spawn(async (cx) => {
+      try {
+        const r = await hc(["machine", "ls", "--json"]);
+        if (r.code === 0) this.machines = (JSON.parse(r.stdout).machines ?? []).filter((m) => !m.temporary);
+      } catch {}
+      cx.notify();
+    });
+  }
+
+  fold(key, cx) {
+    this.folded.has(key) ? this.folded.delete(key) : this.folded.add(key);
+    localStorage.setItem("tree.folded", JSON.stringify([...this.folded]));
+    cx.notify();
+  }
+
   render(cx) {
     const all = panes();
     const list = spaces();
     tickFor(this, list.flatMap((s) => workingSince(s.tabs)), visible(), cx);
-    const network = (s) =>
-      h_flex()
-        .id(`tr-s-${s.id}`)
+    // This computer first, then every machine Herdr knows, with spaces or not.
+    const names = [null, ...[...new Set([...list.map((s) => s.machine).filter(Boolean), ...this.machines.map((m) => m.name)])].sort()];
+    const caret = (open) => svg(`${ICON}/chevron-${open ? "down" : "right"}.svg`).flex_none().size(10).text_color(XP.gray);
+    const plus = (id, tip, onClick) =>
+      div().id(id).flex_none().size(16).rounded(2).flex().items_center().justify_center()
+        .hover((st) => st.bg(XP.hoverFill).border(1).border_color(XP.hoverLine))
+        .tooltip(tip)
+        .on_click((_e, cx) => { cx.stop_propagation(); onClick(); })
+        .child(svg(`${ICON}/plus.svg`).size(11).text_color(XP.text));
+
+    const server = (m) => {
+      const info = this.machines.find((k) => k.name === m);
+      const connected = !m || info?.state === "connected";
+      const ready = machines().find((k) => k.name === m)?.layout !== "unavailable";
+      const key = `m:${m ?? ""}`;
+      const state = m && !connected ? (info?.state ?? "asleep").replace(/_/g, " ") : null;
+      return h_flex()
+        .id(`tr-m-${m ?? "local"}`)
         .flex_none()
         .h(20)
         .px(4)
         .gap(4)
         .items_center()
-        .on_click(() => run("space.select", { id: s.id }))
-        .child(svg(`${ICON}/chevron-down.svg`).flex_none().size(10).text_color(XP.gray))
-        .child(svg(`${ICON}/server.svg`).flex_none().size(14).text_color("#3a6ea5"))
+        .hover((st) => st.bg(XP.hoverFill))
+        .on_click((_e, cx) => this.fold(key, cx))
+        .tooltip(m ? `${m}: ${state ?? "connected"}` : "This computer")
+        .child(caret(!this.folded.has(key)))
+        .child(svg(`${ICON}/${m ? "server" : "monitor"}.svg`).flex_none().size(14).text_color(connected ? "#3a6ea5" : XP.gray))
+        .child(div().flex_1().min_w(0).truncate().font_weight(700).text_color(connected ? XP.text : XP.gray).child(m ?? "This computer"))
+        .when(Boolean(state), (el) => el.child(div().flex_none().text_size(11).text_color(XP.gray).child(state)))
+        .when(connected && ready, (el) =>
+          el.child(plus(`tr-m-new-${m ?? "local"}`, `New space on ${m ?? "this computer"}`, () => run("space.new", { machine: m ?? "" }))));
+    };
+
+    const network = (s) => {
+      const key = `s:${s.id}`;
+      return h_flex()
+        .id(`tr-s-${s.id}`)
+        .flex_none()
+        .h(20)
+        .ml(12)
+        .mr(2)
+        .px(4)
+        .gap(4)
+        .items_center()
+        .when(s.active, (el) => el.bg("#dde7f7"))
+        .hover((st) => st.bg(XP.hoverFill))
+        .tooltip(`${s.name}${s.branch ? ` (${s.branch})` : ""}: right-click for more`)
+        .on_click((e) => {
+          if (e.click_count >= 2) run("space.rename", { id: s.id });
+          else run("space.select", { id: s.id });
+        })
+        .on_mouse_down("right", (_e, cx) => {
+          cx.stop_propagation();
+          openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } });
+        })
+        .child(div().id(`tr-s-f-${s.id}`).flex_none().on_click((_e, cx) => { cx.stop_propagation(); this.fold(key, cx); }).child(caret(!this.folded.has(key))))
+        .child(div().flex_none().size(14).rounded(2).bg(s.active ? XP.select : "#3a6ea5").flex().items_center().justify_center()
+          .text_size(10).font_weight(700).text_color(XP.white).child(String(s.index)))
         .child(div().flex_1().min_w(0).truncate().text_color(statusColor(s.status)).when(s.active, (el) => el.font_weight(700)).child(s.name))
-        .when(Boolean(s.machine), (el) => el.child(div().flex_none().text_size(11).text_color(XP.gray).child(s.machine)));
+        .child(plus(`tr-s-new-${s.id}`, "New tab here", () => run("tab.new", { space: s.id })));
+    };
+
     const chan = (s, t) => {
       const sel = s.active && t.active;
       return h_flex()
         .id(`tr-t-${t.id}`)
         .flex_none()
         .h(19)
-        .ml(22)
+        .ml(34)
         .mr(2)
         .px(4)
         .gap(4)
@@ -98,6 +171,11 @@ export class Tree {
           if (!s.active) run("space.select", { id: s.id });
           run("tab.select", { id: t.id });
         })
+        .on_mouse_down("right", (_e, cx) => {
+          cx.stop_propagation();
+          openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: t.id, space: s.id } } });
+        })
+        .on_mouse_down("middle", () => run("tab.close", { id: t.id }))
         .child(
           div().flex_1().min_w(0).truncate()
             .text_color(sel ? XP.white : statusColor(t.status))
@@ -108,6 +186,30 @@ export class Tree {
           el.child(div().flex_none().text_size(11).text_color(sel ? XP.white : XP.event).child(elapsed(t.working_since))),
         );
     };
+
+    const addServer = h_flex()
+      .id("tr-add-machine")
+      .flex_none()
+      .h(20)
+      .mt(4)
+      .px(4)
+      .gap(4)
+      .items_center()
+      .text_color(XP.gray)
+      .hover((st) => st.bg(XP.hoverFill).text_color(XP.text))
+      .on_click(() => openOverlay({ mod: "machine-add", kind: "dialog", width: 560 }))
+      .child(svg(`${ICON}/plus.svg`).flex_none().size(12))
+      .child(div().truncate().child("Add a server…"));
+
+    const rows = names.flatMap((m) => {
+      if (this.folded.has(`m:${m ?? ""}`)) return [server(m)];
+      const mine = list.filter((s) => (s.machine ?? null) === m);
+      return [
+        server(m),
+        ...mine.flatMap((s) => [network(s), ...(this.folded.has(`s:${s.id}`) ? [] : s.tabs.map((t) => chan(s, t)))]),
+      ];
+    });
+
     return v_flex()
       .id("xp-tree")
       .size_full()
@@ -118,7 +220,8 @@ export class Tree {
       .bg(XP.white)
       .border(1)
       .border_color(XP.list)
-      .children(list.flatMap((s) => [network(s), ...s.tabs.map((t) => chan(s, t))]));
+      .children(rows)
+      .child(addServer);
   }
 }
 

@@ -221,10 +221,8 @@ export class Taskbar {
 
 const LAYOUT_NAMES = {
   main: "Herdr",
-  "my-main": "Herdr with tab timers",
   terminals: "Terminals",
   win98: "Herdr 98",
-  "my-98": "Herdr 98 + Buddy List",
   "xp-mirc": "XP-mIRC",
 };
 

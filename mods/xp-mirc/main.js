@@ -3,7 +3,7 @@
 //   title      the client window's blue title bar (drags the window)
 //   toolbar    the client's toolbar: new tab/space, splits, zoom, palette, settings
 //   switchbar  the shown space's tabs as #channel buttons, with working timers
-//   tree       spaces as networks, tabs as #channels
+//   tree       machines as servers, spaces as networks, tabs as #channels
 //   nicks      the shown space's agents as nicks (@ needs you, + working)
 //   mdi        a pane's own title bar (the layout's pane header)
 //   taskbar    Start, spaces as task buttons, the tray and clock
